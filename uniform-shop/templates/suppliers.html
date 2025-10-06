@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="toolbar">
+  <input id="search" class="input" placeholder="Search suppliers..." />
+  <div class="spacer"></div>
+  <button id="btn-add" class="btn primary">Add Supplier</button>
+</div>
+<div class="card">
+  <table class="table" id="tbl">
+    <thead><tr><th>Name</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>Address</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="empty" id="empty">No suppliers found</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modal-title">Add Supplier</div>
+    <form id="form">
+      <div class="grid two">
+        <div class="row"><label>Name</label><input name="name" required /></div>
+        <div class="row"><label>Contact Person</label><input name="contact_person" /></div>
+        <div class="row"><label>Phone</label><input name="phone" /></div>
+        <div class="row"><label>Email</label><input name="email" type="email" /></div>
+        <div class="row"><label>Address</label><input name="address" /></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="btn-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/suppliers.js') }}"></script>
+{% endblock %}
+

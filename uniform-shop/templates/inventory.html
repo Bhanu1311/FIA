@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="tabs">
+  <button class="tab-btn active" id="tab-btn-list">List</button>
+  <button class="tab-btn" id="tab-btn-opt">Optimization</button>
+</div>
+
+<!-- Reorder Modal -->
+<div class="modal" id="modal-reorder">
+  <div class="modal-content small">
+    <div class="modal-title">Add to Draft PO</div>
+    <form id="form-reorder">
+      <div class="row"><label>Quantity</label><input name="qty" type="number" min="1" required /></div>
+      <div class="row"><label>Unit Cost</label><input name="unit_cost" type="number" step="0.01" /></div>
+      <div class="actions">
+        <button type="button" class="btn" id="reorder-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="reorder-save">Add</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal" id="modal-history">
+  <div class="modal-content">
+    <div class="modal-title">Sales History (window)</div>
+    <div class="toolbar"><span id="hist-meta" class="muted"></span></div>
+    <table class="table" id="hist-table"><thead><tr><th>Date</th><th>Qty</th></tr></thead><tbody></tbody></table>
+    <div class="actions"><button type="button" class="btn" id="hist-close">Close</button></div>
+  </div>
+</div>
+
+<!-- Policy Modal (Owner only) -->
+<div class="modal" id="modal-policy">
+  <div class="modal-content small">
+    <div class="modal-title">Edit Policy</div>
+    <form id="form-policy">
+      <div class="row"><label>Lead Time (days)</label><input name="lead_time_days" type="number" min="1" required /><div class="field-error" id="err-lead_time_days" style="display:none;color:#B91C1C;font-size:12px;">Lead time must be ≥ 1</div></div>
+      <div class="row"><label>Order Cost</label><input name="order_cost" type="number" step="0.01" min="0" required /><div class="field-error" id="err-order_cost" style="display:none;color:#B91C1C;font-size:12px;">Order cost must be ≥ 0</div></div>
+      <div class="row"><label>Holding Rate</label><input name="holding_cost_rate" type="number" step="0.01" min="0.0001" max="1" required /><div class="field-error" id="err-holding_cost_rate" style="display:none;color:#B91C1C;font-size:12px;">Holding rate in (0, 1]</div></div>
+      <div class="row"><label>Service Level</label><input name="service_level" type="number" step="0.01" min="0.8" max="0.999" required /><div class="field-error" id="err-service_level" style="display:none;color:#B91C1C;font-size:12px;">Service level in [0.8, 0.999]</div></div>
+      <div class="row"><label>Demand Window (days)</label><input name="demand_window_days" type="number" min="14" max="365" required /><div class="field-error" id="err-demand_window_days" style="display:none;color:#B91C1C;font-size:12px;">Window in [14, 365]</div></div>
+      <div class="actions">
+        <button type="button" class="btn" id="policy-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="policy-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="tab active" id="tab-list">
+<div class="toolbar">
+  <input id="search" class="input" placeholder="Search inventory..." />
+  <select id="status" class="input">
+    <option>Active</option>
+    <option>Inactive</option>
+    <option>All</option>
+  </select>
+  <label class="switch"><input type="checkbox" id="lowonly" /> <span>Low Stock Only</span></label>
+  <div class="spacer"></div>
+  <button id="btn-add" class="btn primary">Add Item</button>
+  
+</div>
+<div class="card">
+  <div class="table-scroll"><table class="table" id="tbl">
+    <thead>
+      <tr>
+        <th>Item ID</th>
+        <th>Category</th>
+        <th>Use Case</th>
+        <th>Size/Variant</th>
+        <th>Stock</th>
+        <th>Cost Price</th>
+        <th>Selling Price</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="empty" id="empty">No items found</div>
+  
+</div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="modal-item">
+  <div class="modal-content">
+    <div class="modal-title" id="item-title">Add Item</div>
+    <form id="form-item">
+      <div class="grid two">
+        <div class="row"><label>SKU</label><input name="sku" placeholder="Auto-generated if blank" /> </div>
+        <div class="row"><label>Name</label><input name="item_name" required /></div>
+        <div class="row"><label>Category</label><input name="category" required /></div>
+        <div class="row"><label>Use Case</label><input name="use_case" required /></div>
+        <div class="row"><label>Supplier</label><input name="supplier" /></div>
+        <div class="row"><label>Size</label><input name="size" /></div>
+        <div class="row"><label>On-Hand</label><input name="on_hand" type="number" min="0" value="0" /></div>
+        <div class="row"><label>Min Level</label><input name="min_level" type="number" min="0" value="0" /></div>
+        <div class="row"><label>Cost</label><input name="cost_price" type="number" step="0.01" value="0" /></div>
+        <div class="row"><label>Price</label><input name="selling_price" type="number" step="0.01" value="0" /></div>
+        <div class="row"><label>Status</label><select name="status"><option>Active</option><option>Inactive</option></select></div>
+        <div class="row"><label>Lead Time (days)</label><input name="lead_time_days" type="number" min="0" value="7" /></div>
+        <div class="row"><label>Order Cost (S)</label><input name="order_cost" type="number" step="0.01" value="200" /></div>
+        <div class="row"><label>Holding Rate</label><input name="holding_cost_rate" type="number" step="0.01" value="0.2" /></div>
+        <div class="row"><label>Service Level</label><input name="service_level" type="number" step="0.01" value="0.95" /></div>
+        <div class="row"><label>Demand Window (days)</label><input name="demand_window_days" type="number" min="7" value="90" /></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="item-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="item-save">Save</button>
+      </div>
+    </form>
+  </div>
+  
+</div>
+
+<div class="tab" id="tab-opt">
+<div class="card">
+  <div class="card-title">Smart Reorder Assistant</div>
+  <div class="toolbar" style="justify-content:space-between;align-items:center;gap:8px;">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <label>Window (days)</label>
+      <input id="opt-window" class="input" type="number" min="14" max="365" value="90" style="width:120px;" />
+      <button class="btn" id="opt-refresh">Refresh Analysis</button>
+      <button class="btn" id="opt-help">What's this?</button>
+    </div>
+    <div>
+      <button class="btn primary" id="opt-reorder-selected">Create Purchase Order Draft</button>
+    </div>
+  </div>
+  <div class="callout">
+    • Suggested = how many to order now when On‑hand is below the Reorder Point (ROP).<br/>
+    • Draft Purchase Order = a supplier order you can review under Orders → Supplier Orders. Drafts do not change stock until you receive them.
+  </div>
+  <div class="table-scroll"><table class="table" id="opt-table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="opt-select-all" /> SKU</th>
+        <th>Item</th>
+        <th>Supplier</th>
+        <th>On‑Hand</th>
+        <th>Daily</th>
+        <th>ROP</th>
+        <th>Suggest</th>
+        <th>Why</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="empty" id="opt-empty">No data</div>
+</div>
+
+<!-- Confirm Create Draft PO (bulk) -->
+<div class="modal" id="modal-reorder-confirm">
+  <div class="modal-content">
+    <div class="modal-title">Create Purchase Order Draft</div>
+    <div id="reorder-summary" class="list"></div>
+    <div id="reorder-supplier-summary" class="list" style="margin-top:8px;"></div>
+    <div id="reorder-result" class="list" style="display:none;margin-top:8px;"></div>
+    <div class="actions" id="reorder-confirm-actions">
+      <button type="button" class="btn" id="reorder-confirm-cancel">Cancel</button>
+      <button type="button" class="btn primary" id="reorder-confirm-create">Create Draft</button>
+    </div>
+    <div class="actions" id="reorder-result-actions" style="display:none;">
+      <button type="button" class="btn btn-info" id="reorder-view-drafts">View Drafts</button>
+      <button type="button" class="btn" id="reorder-result-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Optimization Help -->
+<div class="modal" id="modal-opt-help">
+  <div class="modal-content">
+    <div class="modal-title">About Smart Reorder</div>
+    <p>We estimate Daily Demand from your last window of sales, then compute:</p>
+    <ul>
+      <li><b>Safety Stock</b>: covers variability during <b>Lead Time</b> at your <b>Service Level</b>.</li>
+      <li><b>ROP (Reorder Point)</b>: Daily Demand × Lead Time + Safety Stock.</li>
+      <li><b>Suggested</b>: when On‑hand ≤ ROP, order up to EOQ/need.</li>
+    </ul>
+    <p>Use <b>Policy</b> to adjust Lead Time, Order Cost, Holding Rate, and Service Level (Owner only).</p>
+    <div class="actions"><button class="btn" id="opt-help-close">Close</button></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px;">
+  <div class="card-title">Forecast & Smart Reorders</div>
+  <div class="toolbar" style="justify-content:space-between;align-items:center;gap:8px;">
+    <div class="muted">30‑day forecast from last 90 days of sales</div>
+    <div>
+      <button class="btn" id="fc-refresh">Refresh Insights</button>
+    </div>
+  </div>
+  <div class="table-scroll"><table class="table" id="fc-table">
+    <thead>
+      <tr>
+        <th>SKU</th><th>Item</th><th>Daily Demand</th><th>Forecast(30d)</th><th>On Hand</th><th>Suggested</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="empty" id="fc-empty">No insights yet</div>
+</div>
+ </div>
+
+<!-- Adjust Modal -->
+<div class="modal" id="modal-adjust">
+  <div class="modal-content small">
+    <div class="modal-title">Adjust Stock</div>
+    <form id="form-adjust">
+      <div class="row"><label>Delta</label><input name="delta" type="number" required /></div>
+      <div class="row"><label>Reason</label><input name="reason" value="ADJUST" /></div>
+      <div class="row"><label>Note</label><input name="note" /></div>
+      <div class="actions">
+        <button type="button" class="btn" id="adj-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="adj-save">Apply</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>
+<script src="{{ url_for('static', filename='js/inventory_optimization.js') }}"></script>
+<script>
+  window.SS_ROLE = '{{ session.get('role') }}';
+  window.SS_OPT_WINDOW_DEFAULT = 90;
+</script>
+{% endblock %}

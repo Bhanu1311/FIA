@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;gap:12px;">
+  <h2 style="margin:0;flex:0 0 auto;">Bundles</h2>
+  <div style="flex:1"></div>
+  <a class="btn primary" href="/bundles/new">New Custom Bundle</a>
+  <button class="btn" id="btn-refresh">Refresh</button>
+  <select id="sort" class="input" style="width:180px;">
+    <option value="popularity">Sort: Popularity</option>
+    <option value="alpha">Sort: A–Z</option>
+  </select>
+  <input id="search" class="input" placeholder="Search bundles…" style="width:240px;" />
+  
+</div>
+<div class="card">
+  <div class="table-scroll">
+    <table class="table" id="tbl-bundles">
+      <thead><tr><th>Key</th><th>Title</th><th>Category</th><th>Price</th><th>Count</th><th>Items</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="empty" id="empty">No bundles</div>
+  <div class="muted" style="margin-top:8px;">Built-in bundles are read-only. You can create your own custom bundles.</div>
+  <div class="muted" style="margin-top:4px;">Tip: Parts can be Items (by Name) or Bundles (by Key) — nested bundles are supported.</div>
+</div>
+
+<div class="modal" id="modal-edit">
+  <div class="modal-content large">
+    <div class="modal-title" id="edit-title">New Bundle <span id="preview-total" class="muted" style="font-weight:600;margin-left:8px;"></span></div>
+    <form id="form-edit" class="modal-body">
+      <div>
+        <div class="parts-toolbar">
+          <button type="button" class="btn" id="add-item">+ Item (by Name)</button>
+          <button type="button" class="btn" id="add-item-sku">+ Item (by SKU)</button>
+          <button type="button" class="btn" id="add-bundle">+ Bundle (by Key)</button>
+        </div>
+        <div class="row"><label>Key</label><input name="key" required /></div>
+        <div class="row"><label>Title</label><input name="title" required /></div>
+        <div class="row"><label>Category</label><input name="category" value="Custom" /></div>
+        <div class="card" style="padding:0;margin-top:8px;">
+          <table class="parts-table" id="parts-table">
+            <thead><tr><th style="width:140px;">Type</th><th>Name / SKU / Key</th><th style="width:90px;">Qty</th><th style="width:110px;">Unit</th><th style="width:110px;">Line</th><th style="width:90px;">Action</th></tr></thead>
+            <tbody id="parts-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="picker-panel">
+        <div class="muted" style="font-weight:600;margin-bottom:6px;">Pick Items</div>
+        <input id="pick-q" class="input" placeholder="Search items…" />
+        <div id="pick-items" class="picker-list"></div>
+        <div class="muted" style="font-weight:600;margin:12px 0 6px;">Pick Bundles</div>
+        <input id="pick-bq" class="input" placeholder="Search bundles…" />
+        <div id="pick-bundles" class="picker-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bundles.js') }}?v={{ asset_ver|default(0) }}"></script>
+<script>
+(function(){
+  const m = document.getElementById('modal-edit');
+  if(m){ m.addEventListener('click', (e)=>{ if(e.target===m){ m.classList.remove('show'); } }); }
+})();
+</script>
+{% endblock %}

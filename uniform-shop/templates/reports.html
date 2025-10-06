@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="reports">
+<div class="card">
+  <div class="toolbar">
+    <label>From</label><input type="date" id="r-from" class="input">
+    <label>To</label><input type="date" id="r-to" class="input">
+    <button class="btn btn-primary" id="r-apply">Apply</button>
+  </div>
+  <div class="muted">Sales &amp; inventory insights</div>
+</div>
+
+<div class="grid kpis">
+  <div class="card kpi"><div class="kpi-label">Orders</div><div class="value" id="kpi-orders">0</div></div>
+  <div class="card kpi"><div class="kpi-label">Units Sold</div><div class="value" id="kpi-units">0</div></div>
+  <div class="card kpi"><div class="kpi-label">Gross Sales</div><div class="value" id="kpi-gross">$0.00</div></div>
+  <div class="card kpi"><div class="kpi-label">Refunds</div><div class="value" id="kpi-refunds">$0.00</div></div>
+  <div class="card kpi"><div class="kpi-label">Net Sales</div><div class="value" id="kpi-net">$0.00</div></div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Top Items</div>
+    <div class="table-scroll"><table class="table" id="top-items"><thead><tr><th>Item</th><th>Qty Sold</th><th>Sales</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Sales Trend (30 days)</div>
+    <canvas id="trend" width="600" height="180" style="width:100%;height:180px"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">SKU Profitability</div>
+  <div class="table-scroll"><table class="table" id="sku-profit">
+    <thead><tr><th>SKU</th><th>Item</th><th>Units</th><th>Revenue</th><th>Cost</th><th>Profit</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="card-title">Profitability Optimization — Top Contributors</div>
+  <div class="table-scroll"><table class="table" id="profit-top">
+    <thead><tr><th>SKU</th><th>Item</th><th>Units Sold</th><th>Gross</th><th>Profit</th><th>Margin %</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Loss Leaders</div>
+    <div class="table-scroll"><table class="table" id="loss-leaders">
+      <thead><tr><th>SKU</th><th>Item</th><th>Units Sold</th><th>Gross</th><th>Profit</th><th>Margin %</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Cumulative Profit (Pareto 80/20)</div>
+    <canvas id="profit-cum" width="600" height="180" style="width:100%;height:180px"></canvas>
+  </div>
+ </div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Inventory by Category</div>
+    <div class="table-scroll"><table class="table" id="inv-cat"><thead><tr><th>Category</th><th>Units</th><th>Cost Value</th><th>Retail Value</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Low Stock</div>
+    <ul id="low-list" class="list"></ul>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Seasonality — Weekly Pattern</div>
+    <canvas id="wk-heat" width="600" height="160" style="width:100%;height:160px"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title">Seasonality — Monthly Pattern</div>
+    <canvas id="mo-bars" width="600" height="200" style="width:100%;height:200px"></canvas>
+  </div>
+ </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;gap:12px;">
+  <h2 style="margin:0;">Bundle Editor</h2>
+  <div style="flex:1"></div>
+  <button class="btn" onclick="window.location.href='/bundles'">Back to Bundles</button>
+  <button class="btn primary" id="be-save">Save</button>
+</div>
+
+<div class="grid two" style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start;">
+  <div class="card">
+    <div class="row"><label>Key</label><input id="be-key" class="input" placeholder="unique-key" /></div>
+    <div class="row"><label>Title</label><input id="be-title" class="input" placeholder="Display name" /></div>
+    <div class="row"><label>Category</label><input id="be-category" class="input" value="Custom" /></div>
+    <div class="parts-toolbar" style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+      <button class="btn" id="be-add-item">+ Item (by Name)</button>
+      <button class="btn" id="be-add-sku">+ Item (by SKU)</button>
+      <button class="btn" id="be-add-bundle">+ Bundle (by Key)</button>
+      <div style="flex:1"></div>
+      <div class="muted" id="be-total" style="font-weight:600;">Total: ₹0.00</div>
+    </div>
+    <div class="table-scroll">
+      <table class="table" id="be-parts">
+        <thead><tr><th>Type</th><th>Name / SKU / Key</th><th>Qty</th><th>Unit</th><th>Line</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="muted" style="font-weight:600;margin-bottom:6px;">Pick Items</div>
+    <input id="be-pick-q" class="input" placeholder="Search items…" />
+    <div id="be-pick-items" class="picker-list" style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:#fff;"></div>
+    <div class="muted" style="font-weight:600;margin:12px 0 6px;">Pick Bundles</div>
+    <input id="be-pick-bq" class="input" placeholder="Search bundles…" />
+    <div id="be-pick-bundles" class="picker-list" style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:#fff;"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bundle_edit.js') }}?v={{ asset_ver|default(0) }}"></script>
+{% endblock %}
+

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-hero" style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;min-height:80vh;">
+  <div class="login-brand" style="display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="brand-chip" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand),var(--accent));font-weight:800;">SS</div>
+      <div>
+        <h1 style="margin:0;">Sales Support</h1>
+        <div class="muted">Run your retail with confidence</div>
+      </div>
+    </div>
+    <ul class="muted" style="margin:0;padding-left:18px;list-style:disc;line-height:1.8;">
+      <li>Fast billing and inventory</li>
+      <li>Smart reorders and insights</li>
+      <li>Tailoring jobs with status tracking</li>
+    </ul>
+  </div>
+  <form id="loginForm" class="card" style="width:min(480px,92vw);padding:28px;justify-self:end;">
+    <h2 style="margin:0 0 8px;">Welcome back</h2>
+    <p style="color:var(--muted);margin:0 0 14px;">Sign in to continue</p>
+    <div id="step-cred">
+      <label>Username</label>
+      <input name="username" required class="input"/>
+      <label>Password</label>
+      <div style="position:relative;">
+        <input name="password" id="pw" type="password" required class="input has-toggle"/>
+        <button type="button" id="togglePw" class="icon-btn pw-toggle">👁</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" type="submit">Sign In</button>
+          <a class="btn" href="/">Back</a>
+        </div>
+        <a class="link" href="/signup">Create account</a>
+      </div>
+      <p id="loginErr" style="color:var(--danger);margin-top:10px;display:none;">Invalid username or password</p>
+    </div>
+    <div id="step-otp" style="display:none;">
+      <p class="muted" id="otp-to">We sent a code to your email.</p>
+      <label>Verification Code</label>
+      <input id="otp-code" class="input" placeholder="6-digit code" maxlength="6" />
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn" id="otp-resend" type="button">Resend Code</button>
+        <button class="btn btn-primary" id="otp-verify" type="button">Verify & Continue</button>
+      </div>
+      <p id="otpErr" style="color:var(--danger);margin-top:10px;display:none;">Invalid code</p>
+    </div>
+  </form>
+</div>
+<script>
+let PENDING_EMAIL = '';
+document.getElementById('togglePw').addEventListener('click', ()=>{
+  const pw=document.getElementById('pw'); pw.type = pw.type==='password'? 'text':'password';
+});
+document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const body={username:fd.get('username'),password:fd.get('password')};
+  const r=await fetch('/api/auth/login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    credentials:'same-origin',
+    body:JSON.stringify(body)
+  });
+  const j = await r.json().catch(()=>({ok:false}));
+  if(!j || !j.ok){ document.getElementById('loginErr').style.display='block'; return; }
+  if(j.otp_required){
+    PENDING_EMAIL = j.email||'';
+    document.getElementById('step-cred').style.display='none';
+    document.getElementById('step-otp').style.display='block';
+    const toEl = document.getElementById('otp-to');
+    const maskEmail = (e)=>{
+      const s=(e||'').trim();
+      if(!s) return '';
+      const first=s.slice(0,3);
+      const last=s.slice(-5);
+      return `${first}...${last}`;
+    };
+    if(PENDING_EMAIL){ toEl.textContent = `We sent a code to ${maskEmail(PENDING_EMAIL)}`; }
+    // trigger code send
+    try{
+      showToast('Sending code...');
+      const r1 = await fetch('/api/otp/request',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        credentials:'same-origin',
+        body:JSON.stringify({email:PENDING_EMAIL})
+      });
+      const jr = await r1.json().catch(()=>null);
+      if(jr && jr.dev_code){
+        showToast(`Dev code: ${jr.dev_code}`);
+        document.getElementById('otp-code').value = jr.dev_code;
+      } else if(jr && jr.ok){
+        showToast('Code sent','success');
+      }
+    }catch(err){ showToast('Failed to send','error'); }
+    return;
+  }
+  // No OTP needed
+  if(j.role==='Owner') window.location.href='/dashboard';
+  else if(j.role==='Employee') window.location.href='/billing';
+  else if(j.role==='Tailor') window.location.href='/tailoring';
+  else window.location.href='/dashboard';
+});
+
+document.getElementById('otp-resend').addEventListener('click', async ()=>{
+  if(!PENDING_EMAIL) return;
+  try{
+    const r2 = await fetch('/api/otp/request',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',
+      body:JSON.stringify({email:PENDING_EMAIL})
+    });
+    const jr = await r2.json().catch(()=>null);
+    if(jr && jr.dev_code){
+      showToast(`Dev code: ${jr.dev_code}`);
+      document.getElementById('otp-code').value = jr.dev_code;
+    } else {
+      showToast('Code sent');
+    }
+  }catch(err){ showToast('Failed to send','error'); }
+});
+
+document.getElementById('otp-verify').addEventListener('click', async ()=>{
+  const code = (document.getElementById('otp-code').value||'').trim();
+  if(code.length<4){ showToast('Enter the code','error'); return; }
+  try{
+    const r = await fetch('/api/otp/verify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',
+      body:JSON.stringify({email:PENDING_EMAIL, code})
+    });
+    const j = await r.json();
+    if(!j.ok){ document.getElementById('otpErr').style.display='block'; return; }
+    const role = j.role;
+    if(role==='Owner') window.location.href='/dashboard';
+    else if(role==='Employee') window.location.href='/billing';
+    else if(role==='Tailor') window.location.href='/tailoring';
+    else window.location.href='/dashboard';
+  }catch(err){ document.getElementById('otpErr').style.display='block'; }
+});
+</script>
+{% endblock %}

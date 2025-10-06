@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="toolbar">
+  <input id="search" class="input" placeholder="Search customers..." />
+  <button id="btn-new" class="btn primary">Create New Customer</button>
+</div>
+<div class="card">
+  <div class="table-scroll"><table class="table" id="tbl">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Segment</th><th>LTV</th><th>Actions</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="empty" id="empty">No customers found</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modal-title">New Customer</div>
+    <form id="form">
+      <div class="row"><label>Name</label><input name="name" required /></div>
+      <div class="row"><label>Email</label><input name="email" type="email" /></div>
+      <div class="row"><label>Phone</label><input name="phone" pattern="^[0-9\-\s]{6,15}$" /></div>
+      <div class="row"><label>Address</label><input name="address" /></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="btn-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/customers.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Create Account</div>
+    <form id="acc-form">
+      <div class="row"><label>Name</label><input name="name" class="input" required></div>
+      <div class="row"><label>Type</label><select name="type" class="input"><option>Income</option><option>Expense</option></select></div>
+      <div class="actions"><button class="btn btn-primary" id="acc-save">Create</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-title">Add Entry</div>
+    <form id="entry-form">
+      <div class="row"><label>Date</label><input type="date" name="entry_date" class="input" required></div>
+      <div class="row"><label>Account</label><select name="account_id" id="entry-account" class="input"></select></div>
+      <div class="row"><label>Amount</label><input type="number" step="0.01" min="0" name="amount" class="input" required></div>
+      <div class="row"><label>Description</label><input name="description" class="input"></div>
+      <div class="actions"><button class="btn btn-primary" id="entry-add">Add</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <label>From</label><input type="date" id="f-from" class="input">
+    <label>To</label><input type="date" id="f-to" class="input">
+    <button class="btn btn-primary" id="f-apply">Apply</button>
+  </div>
+  <div class="grid three" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div class="card"><div class="kpi-label">Income</div><div class="kpi-value" id="sum-income">$0.00</div></div>
+    <div class="card"><div class="kpi-label">Expense</div><div class="kpi-value" id="sum-expense">$0.00</div></div>
+    <div class="card"><div class="kpi-label">Net</div><div class="kpi-value" id="sum-net">$0.00</div></div>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Entries</div>
+    <table class="table" id="entries"><thead><tr><th>Date</th><th>Account</th><th>Amount</th><th>Description</th><th>Actions</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title">By Account</div>
+    <table class="table" id="by-account"><thead><tr><th>Account</th><th>Total</th></tr></thead><tbody></tbody></table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/finance.js') }}"></script>
+{% endblock %}
+

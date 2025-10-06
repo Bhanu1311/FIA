@@ -1,0 +1,55 @@
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="brand-inline">
+      <img id="brand-logo" class="brand-logo" alt="Sales Support"
+           src="{{ url_for('static', filename='img/logo.png') }}?v={{ asset_ver|default(0) }}"
+           style="display:none;height:28px;width:auto;" />
+      <div class="brand-chip small" id="brand-chip">SS</div>
+      <div class="brand-name" id="brand-name">Sales Support</div>
+      <span class="divider">/</span>
+      <div class="crumb">{{ title }}</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="user-pill">
+      <span class="pill">{{ session.get('username') or 'User' }}</span>
+    </div>
+    <div class="user-dropdown">
+      <button class="avatar-btn" id="btn-user" aria-haspopup="true" aria-expanded="false">⋮</button>
+      <div class="dropdown-menu" id="menu-user" role="menu">
+        <button class="menu-item" id="btn-logout">Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const btnUser = document.getElementById('btn-user');
+  const menuUser = document.getElementById('menu-user');
+  if(btnUser && menuUser){
+    btnUser.addEventListener('click', ()=>{
+      const open = menuUser.classList.toggle('open');
+      btnUser.setAttribute('aria-expanded', open? 'true':'false');
+    });
+    document.addEventListener('click', (e)=>{
+      if(!menuUser.contains(e.target) && e.target!==btnUser){ menuUser.classList.remove('open'); }
+    });
+  }
+  const logout = document.getElementById('btn-logout');
+  if(logout){ logout.addEventListener('click', async ()=>{
+    try{ await fetch('/api/auth/logout',{method:'POST'});}catch(e){}
+    window.location.href='/login';
+  }); }
+  // Show PNG logo and hide chip/name when loaded
+  try{
+    const logo = document.getElementById('brand-logo');
+    if(logo){
+      const chip = document.getElementById('brand-chip');
+      const nm = document.getElementById('brand-name');
+      const show = ()=>{ logo.style.display='block'; if(chip) chip.style.display='none'; if(nm) nm.style.display='none'; };
+      if(logo.complete && logo.naturalWidth){ show(); }
+      else { logo.addEventListener('load', show, {once:true}); }
+    }
+  }catch(e){ /* ignore */ }
+})();
+</script>

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-hero" style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;min-height:80vh;">
+  <div class="login-brand" style="display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="brand-chip" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand),var(--accent));font-weight:800;">SS</div>
+      <div>
+        <h1 style="margin:0;">Create your account</h1>
+        <div class="muted">New users start as Employee (Disabled)</div>
+      </div>
+    </div>
+    <div class="muted">An Owner needs to approve your account before login.</div>
+  </div>
+  <form id="signupForm" class="card" style="width:min(480px,92vw);padding:28px;justify-self:end;">
+    <h2 style="margin:0 0 8px;">Sign Up</h2>
+    <p class="muted" style="margin:0 0 14px;">Join Sales Support</p>
+    <label>Username</label>
+    <input name="username" required class="input" />
+    <label>Email (optional)</label>
+    <input name="email" type="email" class="input" />
+    <label>Password</label>
+    <input name="password" type="password" required minlength="6" class="input" />
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;justify-content:space-between;">
+      <button class="btn btn-primary" type="submit">Create Account</button>
+      <a class="link" href="/login">Back to sign in</a>
+    </div>
+    <p id="sgErr" style="color:var(--danger);margin-top:10px;display:none;">Error</p>
+    <p id="sgOk" style="color:var(--success);margin-top:10px;display:none;">Account created</p>
+  </form>
+</div>
+<script>
+document.getElementById('signupForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const payload={username:fd.get('username'),email:fd.get('email'),password:fd.get('password')};
+  try{
+    const r=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j=await r.json();
+    if(!j.ok){ const el=document.getElementById('sgErr'); el.textContent=j.error||'Signup failed'; el.style.display='block'; return; }
+    document.getElementById('sgErr').style.display='none';
+    const ok=document.getElementById('sgOk'); ok.textContent='Account created. Awaiting approval.'; ok.style.display='block';
+  }catch(err){ const el=document.getElementById('sgErr'); el.textContent='Signup failed'; el.style.display='block'; }
+});
+</script>
+{% endblock %}
+

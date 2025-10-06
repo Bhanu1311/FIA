@@ -1,0 +1,6 @@
+# Optional: set the email sender for Resend in a file named `resend_from.txt`.
+# The app auto-loads it on startup if RESEND_FROM is unset.
+
+# Example:
+# Sales Support <no-reply@yourdomain.com>
+

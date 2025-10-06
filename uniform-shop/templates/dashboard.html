@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid kpis">
+  <div class="card"><div class="kpi-label">Total SKUs</div><div id="kpi-skus" class="kpi-value">0</div></div>
+  <div class="card"><div class="kpi-label">Low Stock Items</div><div id="kpi-low" class="kpi-value">0</div></div>
+  <div class="card"><div class="kpi-label">Inventory Value</div><div id="kpi-value" class="kpi-value">0.00</div></div>
+  <div class="card"><div class="kpi-label">Total Units</div><div id="kpi-units" class="kpi-value">0</div></div>
+  <div class="card"><div class="kpi-label">In Progress</div><div id="kpi-inprog" class="kpi-value">0</div></div>
+  <div class="card"><div class="kpi-label">Due Today</div><div id="kpi-today" class="kpi-value">0</div></div>
+  <div class="card overdue"><div class="kpi-label">Overdue</div><div id="kpi-overdue" class="kpi-value">0</div></div>
+  <div class="card delivered"><div class="kpi-label">Delivered Today</div><div id="kpi-delivered" class="kpi-value">0</div></div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="card-title">Low Stock Alerts <a class="link" href="/inventory">View All</a></div>
+    <ul id="low-stock-list" class="list"></ul>
+    <div id="low-empty" class="empty">No low stock items</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recent Orders <a class="link" href="/orders">View All</a></div>
+    <ul id="recent-orders" class="list"></ul>
+    <div id="orders-empty" class="empty">No recent orders yet</div>
+  </div>
+  
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
+

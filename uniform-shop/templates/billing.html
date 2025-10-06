@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid two">
+  <div class="card">
+    <div class="toolbar">
+      <input id="cat-search" class="input" placeholder="Search catalog..." />
+      <select id="cat-filter" class="input"><option value="">All Categories</option></select>
+    </div>
+    <div class="card" style="margin:10px 0;">
+      <div class="card-title">Quick Bundles</div>
+      <div id="bundles" class="bundle-list"></div>
+    </div>
+    <div id="catalog" class="list"></div>
+  </div>
+  <div class="card sticky-card">
+    <div class="card-title"><div>Cart (<span id="cart-count">0</span>)</div></div>
+    <div class="row">
+      <button id="select-customer" class="btn">Select Customer</button>
+      <div class="suggest" style="position:relative;flex:1;">
+        <input id="customer-search" class="input" placeholder="Search customer..." autocomplete="off" />
+        <div id="customer-suggest" class="suggest-list" style="display:none;"></div>
+      </div>
+      <span id="customer-name" class="pill"></span>
+    </div>
+    <div id="cart" class="list"></div>
+    <div id="recs" class="card" style="margin-top:10px;display:none;">
+      <div class="card-title">You may also add</div>
+      <div id="recs-list" class="list"></div>
+    </div>
+    <div class="row total">Total: ₹<span id="cart-total">0.00</span></div>
+    <div class="actions">
+      <button id="checkout" class="btn primary" disabled>Checkout</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-customers">
+  <div class="modal-content">
+    <div class="modal-title">Select Customer</div>
+    <div class="toolbar">
+      <input id="cust-search" class="input" placeholder="Search customers..." />
+      <button id="new-customer" class="btn">New Customer</button>
+    </div>
+    <div id="cust-list" class="list"></div>
+    <div class="actions"><button class="btn" id="cust-close">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="modal-new-customer">
+  <div class="modal-content">
+    <div class="modal-title">Create Customer</div>
+    <form id="form-new-customer">
+      <div class="row"><label>Name</label><input name="name" required /></div>
+      <div class="row"><label>Email</label><input name="email" type="email" /></div>
+      <div class="row"><label>Phone</label><input name="phone" /></div>
+      <div class="row"><label>Address</label><input name="address" /></div>
+      <div class="actions"><button class="btn" id="nc-cancel" type="button">Cancel</button><button class="btn primary" id="nc-save" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/billing.js') }}"></script>
+{% endblock %}

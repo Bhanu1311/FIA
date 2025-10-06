@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ title or 'Sales Support' }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}?v={{ asset_ver|default(0) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_ver|default(0) }}" />
+</head>
+<body>
+  <div class="layout">
+    {% if not is_login %}
+      {% include '_header.html' %}
+      {% include '_topnav.html' %}
+    {% endif %}
+    <main class="content" style="{% if is_login %}width:100%{% endif %}">
+      <div id="content" class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" style="display:none;"></div>
+  <script>
+    function showToast(msg, type='info'){
+      const t=document.getElementById('toast');
+      t.textContent=msg; t.className='toast '+type; t.style.display='block';
+      setTimeout(()=>{t.style.display='none';}, 2500);
+    }
+    function debounce(fn, wait){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); }; }
+    function disable(el, v){ if(!el) return; el.disabled=!!v; el.classList.toggle('disabled', !!v); }
+    const CURRENCY = '₹';
+    function fmtMoney(n){ return (Number(n)||0).toFixed(2); }
+    function money(n){ return CURRENCY + fmtMoney(n); }
+  </script>
+  {% block scripts %}{% endblock %}
+  
+</body>
+</html>

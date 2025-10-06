@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <label>From</label><input id="from" type="date" class="input" />
+    <label>To</label><input id="to" type="date" class="input" />
+    <button id="filter" class="btn">Filter</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="btn-refund" class="btn primary">Process Refund</button>
+</div>
+
+<div class="card">
+  <div class="table-scroll"><table class="table" id="tbl">
+    <thead><tr><th>Refund ID</th><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Reason</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="empty" id="empty">No refunds found</div>
+</div>
+
+<div class="modal" id="modal-refund">
+  <div class="modal-content">
+    <div class="modal-title">Process Refund</div>
+    <form id="form-refund">
+      <div class="row"><label>Order No or ID</label><input name="order_id" id="rf-order-id" required placeholder="e.g., SO-202401-00001 or 42" /><button type="button" class="btn" id="rf-load">Load</button></div>
+      <div class="card" id="rf-lines-card" style="display:none">
+        <div class="card-title">Order Lines</div>
+        <div class="table-scroll"><table class="table" id="rf-lines">
+          <thead><tr><th>Item</th><th>Sold Qty</th><th>Unit Price</th><th>Refund Qty</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="row total">Refund Amount: $<span id="rf-amount">0.00</span></div>
+      </div>
+      <div class="row"><label><input type="checkbox" name="restock" /> Restock to inventory</label></div>
+      <div class="row"><label>Reason</label><input name="reason" /></div>
+      <div class="actions"><button type="button" class="btn" id="rf-cancel">Cancel</button><button class="btn primary" id="rf-save">Submit</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/refunds.js') }}"></script>
+{% endblock %}

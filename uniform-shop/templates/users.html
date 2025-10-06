@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="toolbar" style="gap:8px;display:flex;align-items:center;flex-wrap:wrap;">
+  <input id="search" class="input" placeholder="Search users..." />
+  <select id="role" class="input">
+    <option>All</option>
+    <option>Owner</option>
+    <option>Employee</option>
+    <option>Tailor</option>
+  </select>
+  <select id="status" class="input">
+    <option>Active</option>
+    <option>Disabled</option>
+    <option>All</option>
+  </select>
+  <button id="btn-new" class="btn primary">New User</button>
+  <button id="btn-export" class="btn">Export CSV</button>
+  <div style="flex:1"></div>
+  <div class="muted">Owner only</div>
+ </div>
+<div class="card">
+  <div class="table-scroll"><table class="table" id="tbl">
+    <thead>
+      <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Created</th><th>Actions</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="empty" id="empty">No users found</div>
+ </div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modal-title">New User</div>
+    <form id="form">
+      <div class="row"><label>Username</label><input name="username" required minlength="3" /></div>
+      <div class="row"><label>Email</label><input name="email" type="email" placeholder="name@example.com" /></div>
+      <div class="row"><label>Role</label>
+        <select name="role">
+          <option>Owner</option>
+          <option>Employee</option>
+          <option>Tailor</option>
+        </select>
+      </div>
+      <div class="row" id="row-password"><label>Password</label><input name="password" type="password" minlength="6" required /></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="btn-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="pwd-modal">
+  <div class="modal-content">
+    <div class="modal-title">Reset Password</div>
+    <form id="pwd-form">
+      <div class="row"><label>New Password</label><input name="new_password" type="password" minlength="6" required /></div>
+      <div class="row"><label>Confirm Password</label><input name="confirm_password" type="password" minlength="6" required /></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-pwd-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="btn-pwd-save">Update</button>
+      </div>
+    </form>
+  </div>
+ </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/users.js') }}?v={{ asset_ver|default(0) }}"></script>
+{% endblock %}

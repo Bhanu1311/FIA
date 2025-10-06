@@ -1,0 +1,30 @@
+{% set role = session.get('role') %}
+<div class="topnav">
+  <div class="topnav-inner container">
+    <nav class="top-tabs">
+      <a href="/dashboard" class="top-tab {{ 'active' if active_page=='Dashboard' else '' }}">Dashboard</a>
+      {% if role in ['Owner','Employee'] %}
+      <a href="/billing" class="top-tab {{ 'active' if active_page=='Billing' else '' }}">Billing</a>
+      <a href="/orders" class="top-tab {{ 'active' if active_page=='Orders' else '' }}">Orders</a>
+      {% endif %}
+      {% if role in ['Owner'] %}
+      <a href="/customers" class="top-tab {{ 'active' if active_page=='Customers' else '' }}">Customers</a>
+      {% endif %}
+      {% if role in ['Owner','Employee'] %}
+      <a href="/inventory" class="top-tab {{ 'active' if active_page=='Inventory' else '' }}">Inventory</a>
+      <a href="/bundles" class="top-tab {{ 'active' if active_page=='Bundles' else '' }}">Bundles</a>
+      <a href="/refunds" class="top-tab {{ 'active' if active_page=='Refunds' else '' }}">Refunds</a>
+      {% endif %}
+      {% if role in ['Owner','Tailor'] %}
+      <a href="/tailoring" class="top-tab {{ 'active' if active_page=='Tailoring' else '' }}">Tailoring</a>
+      {% endif %}
+      {% if role in ['Owner'] %}
+      <a href="/suppliers" class="top-tab {{ 'active' if active_page=='Suppliers' else '' }}">Suppliers</a>
+      <a href="/reports" class="top-tab {{ 'active' if active_page=='Reports' else '' }}">Reports</a>
+      <a href="/finance" class="top-tab {{ 'active' if active_page=='Finance' else '' }}">Finance</a>
+      <a href="/users" class="top-tab {{ 'active' if active_page=='Users' else '' }}">Users</a>
+      {% endif %}
+    </nav>
+  </div>
+  <div class="topnav-shadow"></div>
+  </div>
